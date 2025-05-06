@@ -829,7 +829,7 @@ def coregister(cmp_a, cmp_b, orig_sample_interval, upsample_factor, shift, metho
                 subsampA, subsampB = norm_radargrams(subsampA, subsampB)
 
             # co-register and shift
-            rho = np.abs(scipy.signal.correlate(subsampA, subsampB[shift:-(shift-1)], mode='valid'))
+            rho = np.abs(correlate(subsampA, subsampB[shift:-(shift-1)], mode='valid'))
 
             if method & 0x2:
                 # if bit 1 is set, perform subsample interpolation
@@ -1281,7 +1281,7 @@ def chirp_phase_stability(reference, data, method='coherence', fs=50E6, rollval=
         C = np.empty((data.shape[1],) )
         N = data.shape[0] // 2
         for ii in range(data.shape[1]):
-            R = scipy.correlate(data[:, ii], reference, mode='same')
+            R = correlate(data[:, ii], reference, mode='same')
             # TODO: interpolate for peak
             C[ii] = np.argmax(R) - N
 
