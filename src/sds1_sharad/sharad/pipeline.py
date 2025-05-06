@@ -278,7 +278,7 @@ def main():
             logging.debug("%s track %d: %s", prod['Processor'], productnum, product_id)
             infiles, outfiles = calculate_input_output_files(product_id, prod, not args.ignorelibs, sharad_root, args.output, outprefix, sfiles)
             cmd, tempfile1, filestatus = build_command(product_id, prod, infiles, outfiles, not args.ignoretimes,
-                                                       args.vv, args.output)
+                                                       args.vv, args.output, args.SDS)
 
             if cmd is None:
                 logging.info("%s track %d: skipping %s (%s)", outprefix, productnum, product_id, ' '.join(filestatus))
@@ -344,7 +344,8 @@ def build_command(product_id: str, prod: Dict[str, Any],
                   infiles: List[str], outfiles: List[str],
                   check_mtimes: bool,
                   verbose_processor: bool,
-                  data_path: str):
+                  data_path: str,
+                  sds: str):
     """ Build command line arguments for the processor
     prod is a dictionary from the processor information
     returns:
@@ -386,10 +387,13 @@ def build_command(product_id: str, prod: Dict[str, Any],
             # Add targ path which it uses to find input files
             cmd += ['-i', data_path]
 
+    # Insert SDS command line arg
+    cmd = cmd[0:2] + ['--SDS', sds] + cmd[2:]
+
     # Pass the targ directory to the lower level script
     # if we requested something different
     if data_path != TARGDIR_TYPICAL:
-        cmd = cmd[0:2] + ['-o', data_path] + cmd[1:]
+        cmd = cmd[0:2] + ['-o', data_path] + cmd[2:]
 
     if 'args' in prod:
         cmd += prod['args']
